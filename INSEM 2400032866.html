@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sortable Employee Table</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 30px;
+        background-color: #f9fafb;
+      }
+      table {
+        border-collapse: collapse;
+        width: 60%;
+        margin: auto;
+        background-color: white;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      }
+      th, td {
+        border: 1px solid #ddd;
+        text-align: left;
+        padding: 12px;
+      }
+      th {
+        background-color: #007bff;
+        color: white;
+        cursor: pointer;
+      }
+      tr:nth-child(even) {
+        background-color: #f2f2f2;
+      }
+      tr:hover {
+        background-color: #e9f5ff;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState } = React;
+
+      function EmployeeTable() {
+        const [employees, setEmployees] = useState([
+          { name: "AKHIL", department: "HR", salary: 50000 },
+          { name: "BOBY", department: "Engineering", salary: 75000 },
+          { name: "CHARAN", department: "Finance", salary: 60000 },
+          { name: "SAI", department: "Engineering", salary: 80000 },
+          { name: "SAGAR", department: "Marketing", salary: 55000 }
+        ]);
+
+        const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
+
+        const sortData = (key) => {
+          let direction = 'asc';
+          if (sortConfig.key === key && sortConfig.direction === 'asc') {
+            direction = 'desc';
+          }
+
+          const sorted = [...employees].sort((a, b) => {
+            if (a[key] < b[key]) return direction === 'asc' ? -1 : 1;
+            if (a[key] > b[key]) return direction === 'asc' ? 1 : -1;
+            return 0;
+          });
+
+          setEmployees(sorted);
+          setSortConfig({ key, direction });
+        };
+
+        return (
+          <table>
+            <thead>
+              <tr>
+                <th onClick={() => sortData('name')}>Name</th>
+                <th onClick={() => sortData('department')}>Department</th>
+                <th onClick={() => sortData('salary')}>Salary</th>
+              </tr>
+            </thead>
+            <tbody>
+              {employees.map((emp, index) => (
+                <tr key={index}>
+                  <td>{emp.name}</td>
+                  <td>{emp.department}</td>
+                  <td>${emp.salary.toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<EmployeeTable />);
+    </script>
+  </body>
+</html>
